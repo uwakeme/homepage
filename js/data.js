@@ -1,14 +1,15 @@
 /*
- * 全站内容配置：新增或修改项目、笔记、AI 工具、网站、课程与教程，只需编辑此文件。
+ * 全站内容配置：新增或修改项目、技能、笔记、AI 工具、网站、课程与教程，只需编辑此文件。
  * projects 收录账号下设置了主页地址、且当前能够访问的项目，条目文案取自各项目主页与 README 的真实素材。
+ * skills 记录真实学会并在实际任务里用过的技能与工具，按学会的时间倒序排列。
  */
 window.portfolioData = {
   profile: {
     name: "Wake",
     role: "创造者 / 前端开发者",
     email: "youwakeme@qq.com",
-    updated: "2026.11.17",
-    intro: "我是 Wake。这不是一份简历，而是我的数字工作台：做过的项目和它们的主页都收在这里，另有验证过的方法、常用的 AI 工具，以及值得反复打开的网站、课程与教程。",
+    updated: "2026.12.01",
+    intro: "我是 Wake。这不是一份简历，而是我的数字工作台：做过的项目和它们的主页都收在这里，另有学会的技能、验证过的方法、常用的 AI 工具，以及值得反复打开的网站、课程与教程。",
     about: "关注产品、前端与 AI 工作流。这个主页是我的长期项目，也是所有项目主页的目录：先在这里挑一个，再去它自己的站点继续。"
   },
   now: [
@@ -17,14 +18,84 @@ window.portfolioData = {
     { label: "最近写下", title: "把收藏夹变成真正的知识库", target: "#notes" }
   ],
   projects: [
-    { title: "Wake Plan · 多计划时间管理", kind: "project", status: "迭代中", year: "2026", desc: "把时间切段，段里放任务：任务超时后，后面没锁定的任务自动顺延，一天打开一次就知道现在该做什么。数据只存本机，SQLCipher 加密。", url: "http://www.uwakeme.top/wake-plan/", icon: "计", tags: ["Android", "本地优先", "时间管理"], tone: "blue", featured: true },
-    { title: "Lyric Lab · 歌词实验室", kind: "project", status: "已上线", year: "2026", desc: "逐字改词的在线工作台：实时押韵检测与 460 词押韵词库、字数区间控制、版本管理，支持 TXT / LRC / HTML 导出。在线体验在 lyric-lab.uwakeme.top。", url: "http://www.uwakeme.top/lyric_lab/", icon: "词", tags: ["Web 应用", "歌词改编", "TypeScript"], tone: "violet" },
-    { title: "油价势 · 油价与调价提醒", kind: "project", status: "已上线", year: "2026", desc: "给车主用的微信小程序：本地 92#/95#/98#/0# 挂牌价、下一轮调价窗口、近一年阶梯线走势，降价还能设提醒。", url: "http://www.uwakeme.top/oil-trend/", icon: "油", tags: ["微信小程序", "油价", "自建后端"], tone: "orange" },
-    { title: "Wake-Skills · AI 技能合集", kind: "project", status: "持续维护", year: "2026", desc: "6 个 AI 代理技能，覆盖 README 撰写、CHANGELOG 维护、项目主页生成、banner 设计、文章评估与审查交接。同一个仓库既是 Mavis skill 目录，也是 ZCode 插件市场。", url: "http://www.uwakeme.top/wake-skills/", icon: "S", tags: ["AI Skills", "开源", "Mavis"], tone: "ink" },
-    { title: "互联网黑话翻译器", kind: "project", status: "已上线", year: "2026", desc: "开源微信小程序：内置 652 个互联网黑话与专业术语，覆盖 15 个分类，支持黑话与人话双向翻译、搜索、收藏与分享。", url: "http://www.uwakeme.top/internet_slang_translation/", icon: "译", tags: ["微信小程序", "词库", "开源"], tone: "green" },
-    { title: "Open Log Viewer · 大日志排查", kind: "project", status: "已上线", year: "2026", desc: "VSCode 扩展，把服务器日志块变成可打开、可搜索、可标注、可排查的工具：整块载入带真实进度、多关键词搜索、时间线导航、书签注释与可重跑的排查模板，支持 GBK / UTF-16。", url: "http://www.uwakeme.top/large_log_check/", icon: "L", tags: ["VSCode 扩展", "日志排查", "开源"], tone: "cream" },
-    { title: "Wake Tools · 开发者工具集", kind: "site", status: "持续更新", year: "2026", desc: "为开发者准备的小工具集合：时间戳转换、JSON 格式化、Base64、UUID、颜色转换等。", url: "https://tools.uwakeme.top/", icon: "T", tags: ["在线工具", "开发者"], tone: "blue" },
-    { title: "Uwakeme 技术博客", kind: "site", status: "持续更新", year: "2026", desc: "Wake 的个人技术博客，基于 Hexo 与 Fluid 主题，专注分享技术知识、学习心得与生活感悟，主要涉及 Web 开发、后端技术与人工智能。", url: "http://www.uwakeme.top/", icon: "博", tags: ["博客", "Hexo", "技术写作"], tone: "ink" }
+    { id: "wake-plan", title: "Wake Plan · 多计划时间管理", kind: "project", status: "迭代中", year: "2026", desc: "把时间切段，段里放任务：任务超时后，后面没锁定的任务自动顺延，一天打开一次就知道现在该做什么。数据只存本机，SQLCipher 加密。", url: "http://www.uwakeme.top/wake-plan/", icon: "计", tags: ["Android", "本地优先", "时间管理"], tone: "blue", featured: true },
+    { id: "lyric-lab", title: "Lyric Lab · 歌词实验室", kind: "project", status: "已上线", year: "2026", desc: "逐字改词的在线工作台：实时押韵检测与 460 词押韵词库、字数区间控制、版本管理，支持 TXT / LRC / HTML 导出。在线体验在 lyric-lab.uwakeme.top。", url: "http://www.uwakeme.top/lyric_lab/", icon: "词", tags: ["Web 应用", "歌词改编", "TypeScript"], tone: "violet" },
+    { id: "oil-trend", title: "油价势 · 油价与调价提醒", kind: "project", status: "已上线", year: "2026", desc: "给车主用的微信小程序：本地 92#/95#/98#/0# 挂牌价、下一轮调价窗口、近一年阶梯线走势，降价还能设提醒。", url: "http://www.uwakeme.top/oil-trend/", icon: "油", tags: ["微信小程序", "油价", "自建后端"], tone: "orange" },
+    { id: "wake-skills", title: "Wake-Skills · AI 技能合集", kind: "project", status: "持续维护", year: "2026", desc: "6 个 AI 代理技能，覆盖 README 撰写、CHANGELOG 维护、项目主页生成、banner 设计、文章评估与审查交接。同一个仓库既是 Mavis skill 目录，也是 ZCode 插件市场。", url: "http://www.uwakeme.top/wake-skills/", icon: "S", tags: ["AI Skills", "开源", "Mavis"], tone: "ink" },
+    { id: "internet-slang", title: "互联网黑话翻译器", kind: "project", status: "已上线", year: "2026", desc: "开源微信小程序：内置 652 个互联网黑话与专业术语，覆盖 15 个分类，支持黑话与人话双向翻译、搜索、收藏与分享。", url: "http://www.uwakeme.top/internet_slang_translation/", icon: "译", tags: ["微信小程序", "词库", "开源"], tone: "green" },
+    { id: "open-log-viewer", title: "Open Log Viewer · 大日志排查", kind: "project", status: "已上线", year: "2026", desc: "VSCode 扩展，把服务器日志块变成可打开、可搜索、可标注、可排查的工具：整块载入带真实进度、多关键词搜索、时间线导航、书签注释与可重跑的排查模板，支持 GBK / UTF-16。", url: "http://www.uwakeme.top/large_log_check/", icon: "L", tags: ["VSCode 扩展", "日志排查", "开源"], tone: "cream" },
+    { id: "wake-tools", title: "Wake Tools · 开发者工具集", kind: "site", status: "持续更新", year: "2026", desc: "为开发者准备的小工具集合：时间戳转换、JSON 格式化、Base64、UUID、颜色转换等。", url: "https://tools.uwakeme.top/", icon: "T", tags: ["在线工具", "开发者"], tone: "blue" },
+    { id: "blog", title: "Uwakeme 技术博客", kind: "site", status: "持续更新", year: "2026", desc: "Wake 的个人技术博客，基于 Hexo 与 Fluid 主题，专注分享技术知识、学习心得与生活感悟，主要涉及 Web 开发、后端技术与人工智能。", url: "http://www.uwakeme.top/", icon: "博", tags: ["博客", "Hexo", "技术写作"], tone: "ink" }
+  ],
+  /* 技能台账：按学会的时间倒序排列，“全部”视图下第一条以大卡片展示为“最近学会”。
+     level 取 1 入门 / 2 能用 / 3 熟练 / 4 精通；projects 填上面项目的 id；url 只填确认可访问的官方文档。 */
+  skills: [
+    {
+      id: "arthas",
+      name: "Arthas",
+      mark: "A",
+      category: "后端排查",
+      date: "2026-12-01",
+      level: 2,
+      scene: "因为一个接口的效率问题开始学，目标是把 Java 后端服务的接口耗时看清楚。",
+      desc: "阿里开源的 Java 诊断工具：不用重启进程，就能查看一个方法的调用链路、入参返回值与耗时。",
+      movesLabel: "关键命令",
+      moves: ["trace · 方法内部调用链路与每段耗时", "watch · 入参、返回值与异常，可按耗时筛选", "monitor · 按周期统计成功率与平均耗时", "thread · 查看线程栈，找出最忙的线程", "profiler · 采样生成火焰图"],
+      url: "https://arthas.aliyun.com/doc/"
+    },
+    {
+      id: "ai-skill-writing",
+      name: "AI Skill 编写",
+      mark: "S",
+      category: "AI 工作流",
+      date: "2026",
+      level: 3,
+      scene: "为了把写 README、维护 CHANGELOG 这类重复工作交给 AI 代理，开始自己写 Skill。",
+      desc: "在 Wake-Skills 里维护 6 个技能，覆盖 README 撰写、CHANGELOG 维护、项目主页生成、banner 设计、文章评估与审查交接。",
+      movesLabel: "心得",
+      moves: ["先定义“不做什么”", "触发条件 · 输入输出 · 失败路径", "用十个真实任务检验边界"],
+      projects: ["wake-skills"],
+      noteId: "ai-skill-small-scope"
+    },
+    {
+      id: "android",
+      name: "Android 开发",
+      mark: "安",
+      category: "应用开发",
+      date: "2026",
+      level: 2,
+      scene: "从 Wake Plan 开始上手：把时间切段，段里放任务。",
+      desc: "Wake Plan 正在迭代：任务超时后，后面没锁定的任务自动顺延，数据只存本机并用 SQLCipher 加密。",
+      movesLabel: "关键实现",
+      moves: ["任务超时自动顺延", "SQLCipher 本地加密", "多计划时间管理"],
+      projects: ["wake-plan"]
+    },
+    {
+      id: "wechat-miniprogram",
+      name: "微信小程序开发",
+      mark: "微",
+      category: "应用开发",
+      date: "2026",
+      level: 3,
+      scene: "从油价势开始上手：给车主查本地挂牌价、看调价窗口、设降价提醒。",
+      desc: "上线了两个小程序：油价势，以及内置 652 个词条、开源的互联网黑话翻译器。",
+      movesLabel: "关键实现",
+      moves: ["自建后端", "下一轮调价窗口与降价提醒", "15 个分类的词库与双向翻译"],
+      projects: ["oil-trend", "internet-slang"]
+    },
+    {
+      id: "vscode-extension",
+      name: "VSCode 扩展开发",
+      mark: "V",
+      category: "工具开发",
+      date: "2026",
+      level: 2,
+      scene: "为了读服务器上的大块日志，把查看器做成了 VSCode 扩展。",
+      desc: "Open Log Viewer 已上线：把日志块变成可打开、可搜索、可标注、可排查的工具。",
+      movesLabel: "关键实现",
+      moves: ["整块载入 · 带真实进度", "多关键词搜索与时间线导航", "可重跑的排查模板", "GBK / UTF-16 解码"],
+      projects: ["open-log-viewer"]
+    }
   ],
   notes: [
     {
@@ -144,6 +215,7 @@ window.portfolioData = {
     { title: "The Odin Project", format: "course", category: "开发参考", desc: "开源的全栈开发学习路径，课程、资料与项目任务衔接得很完整。", url: "https://www.theodinproject.com/", mark: "OP", meta: "开源社区 · 全栈路径" },
     { title: "MIT 6.006 算法导论", format: "course", category: "计算机基础", desc: "系统补齐算法与数据结构基础，配有公开讲义、作业和课程视频。", url: "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/", mark: "6", meta: "MIT OCW · 视频与讲义" },
     { title: "线性代数的本质", format: "tutorial", category: "计算机基础", desc: "用动态可视化建立线性代数直觉，适合作为公式学习之外的补充。", url: "https://www.3blue1brown.com/topics/linear-algebra", mark: "3B", meta: "3Blue1Brown · 可视化系列" },
+    { title: "23 种设计模式详解", format: "tutorial", category: "计算机基础", desc: "二十三种设计模式逐个拆解：创建型 5 种、结构型 7 种、行为型 11 种，每种都给出定义、类图与 Java 代码示例。", url: "https://blog.csdn.net/a1342772/article/details/91349142", mark: "23", meta: "CSDN · 图文详解" },
     { title: "李宏毅机器学习课程", format: "course", category: "AI 与工具", desc: "从基础概念到深度学习与生成式 AI，中文讲解清晰，适合系统学习。", url: "https://speech.ee.ntu.edu.tw/~hylee/ml/2023-spring/", mark: "李", meta: "台湾大学 · 视频课程" }
   ],
   socials: [

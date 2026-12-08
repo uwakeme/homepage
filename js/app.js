@@ -8,12 +8,14 @@
   const root = document.documentElement;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const projectState = { kind: "all", tag: "all" };
+  let skillCategory = "全部";
   let noteCategory = "全部";
   let aiType = "all";
   let resourceType = "all";
   let resourceCategory = "全部";
   let revealObserver = null;
   let toastTimer = null;
+  let skillHighlightTimer = null;
   let closeMenu = function () {};
   let currentNoteId = null;
   const searchState = { results: [], selected: 0 };
@@ -144,6 +146,100 @@
         button.setAttribute("aria-pressed", String(active));
       });
       renderProjects();
+    });
+  }
+
+  /* Skills ledger */
+  const skillLevels = ["入门", "能用", "熟练", "精通"];
+
+  function renderSkillFilters() {
+    const skills = data.skills || [];
+    const categories = ["全部", ...new Set(skills.map((skill) => skill.category))];
+    document.getElementById("skill-category-filters").innerHTML = categories.map((category) => {
+      const count = category === "全部" ? skills.length : skills.filter((skill) => skill.category === category).length;
+      return `<button class="filter-button${category === skillCategory ? " is-active" : ""}" type="button" data-skill-category="${escapeHTML(category)}" aria-pressed="${category === skillCategory}">${escapeHTML(category)} <span>${pad(count)}</span></button>`;
+    }).join("");
+  }
+
+  function createSkillLinks(skill) {
+    const projects = (skill.projects || []).map((id) => data.projects.find((project) => project.id === id)).filter(Boolean);
+    const note = skill.noteId ? data.notes.find((item) => item.id === skill.noteId) : null;
+    return [
+      ...projects.map((project) => `<a class="skill-link" href="${safeExternalUrl(project.url)}" target="_blank" rel="noopener noreferrer" aria-label="用在项目 ${escapeHTML(project.title)}，在新标签页打开">用在 ${escapeHTML(project.title.split(" · ")[0])} ↗</a>`),
+      note ? `<button class="skill-link" type="button" data-skill-note="${escapeHTML(note.id)}" aria-label="阅读相关笔记：${escapeHTML(note.title)}">相关笔记 ↗</button>` : "",
+      skill.url ? `<a class="skill-link" href="${safeExternalUrl(skill.url)}" target="_blank" rel="noopener noreferrer" aria-label="查看 ${escapeHTML(skill.name)} 的官方文档，在新标签页打开">官方文档 ↗</a>` : ""
+    ].join("");
+  }
+
+  function createSkillCard(skill, visibleIndex) {
+    const originalIndex = data.skills.indexOf(skill);
+    const latest = originalIndex === 0 && skillCategory === "全部";
+    const level = Math.min(skillLevels.length, Math.max(1, Math.floor(Number(skill.level)) || 1));
+    const moves = (skill.moves || []).map((move) => `<span>${escapeHTML(move)}</span>`).join("");
+    return `
+      <article class="skill-card${latest ? " skill-card--latest" : ""} reveal" data-skill-index="${originalIndex}" style="transition-delay: ${Math.min(visibleIndex * 55, 165)}ms">
+        <div class="skill-head">
+          <span class="skill-mark" aria-hidden="true">${escapeHTML(skill.mark || skill.name.slice(0, 1))}</span>
+          <div class="skill-heading">
+            <p class="skill-kicker">${latest ? "LATEST / 最近学会 · " : ""}${escapeHTML(skill.category)}</p>
+            <h3>${escapeHTML(skill.name)}</h3>
+            <span class="skill-level"><span class="skill-level-bars" aria-hidden="true">${skillLevels.map((name, index) => `<i${index < level ? ' class="is-on"' : ""}></i>`).join("")}</span><em><span class="sr-only">掌握程度 </span>${skillLevels[level - 1]}</em></span>
+          </div>
+        </div>
+        <div class="skill-detail">
+          ${skill.scene ? `<p class="skill-scene"><span>起因</span>${escapeHTML(skill.scene)}</p>` : ""}
+          <p class="skill-desc">${escapeHTML(skill.desc)}</p>
+          ${moves ? `<div class="skill-how"><span class="skill-label">${escapeHTML(skill.movesLabel || "要点")}</span><div class="skill-moves">${moves}</div></div>` : ""}
+          <div class="skill-foot">${skill.date ? `<time datetime="${escapeHTML(skill.date)}">${escapeHTML(String(skill.date).replaceAll("-", "."))}</time>` : ""}<div class="skill-links">${createSkillLinks(skill)}</div></div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderSkills() {
+    const skills = data.skills || [];
+    const visible = skillCategory === "全部" ? skills : skills.filter((skill) => skill.category === skillCategory);
+    const grid = document.getElementById("skills-grid");
+    grid.innerHTML = visible.map(createSkillCard).join("");
+    document.getElementById("skills-status").textContent = `当前显示 ${visible.length} 项技能。`;
+    observeReveals(grid);
+  }
+
+  /* Scroll to a skill card from search results, restoring the full list if a filter hides it */
+  function revealSkill(index) {
+    if (skillCategory !== "全部") {
+      skillCategory = "全部";
+      renderSkillFilters();
+      renderSkills();
+    }
+    const card = document.querySelector(`[data-skill-index="${index}"]`);
+    if (!card) return;
+    card.classList.add("is-visible");
+    card.style.removeProperty("transition-delay");
+    card.scrollIntoView({ block: "center" });
+    card.classList.add("is-highlighted");
+    window.clearTimeout(skillHighlightTimer);
+    skillHighlightTimer = window.setTimeout(() => card.classList.remove("is-highlighted"), 2400);
+  }
+
+  function setupSkills() {
+    renderSkillFilters();
+    renderSkills();
+    const skills = data.skills || [];
+    const latest = skills[0];
+    document.getElementById("skills-summary").textContent = latest
+      ? `${skills.length} 项技能 · 最近学会 ${latest.name}${latest.date ? ` · ${String(latest.date).replaceAll("-", ".")}` : ""}`
+      : "还没有记录技能";
+    document.getElementById("skill-category-filters").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-skill-category]");
+      if (!button) return;
+      skillCategory = button.dataset.skillCategory;
+      renderSkillFilters();
+      renderSkills();
+    });
+    document.getElementById("skills-grid").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-skill-note]");
+      if (button) openNote(button.dataset.skillNote);
     });
   }
 
@@ -349,6 +445,7 @@
   /* Search across every collection */
   const searchIndex = [
     ...data.projects.map((item) => ({ type: item.kind === "site" ? "站点" : "项目", title: item.title, desc: item.desc, keywords: item.tags.join(" "), url: item.url })),
+    ...(data.skills || []).map((item) => ({ type: "技能", title: item.name, desc: item.desc, keywords: `${item.category} 技能 掌握 ${item.scene || ""} ${(item.moves || []).join(" ")}`, skillIndex: data.skills.indexOf(item) })),
     ...data.notes.map((item) => ({ type: "笔记", title: item.title, desc: item.summary, keywords: `${item.category} ${item.takeaway}`, noteId: item.id })),
     ...data.aiTools.map((item) => ({ type: item.type === "skill" ? "AI Skill" : "MCP", title: item.name, desc: item.desc, keywords: `${item.tags.join(" ")} ${item.origin}`, url: item.url })),
     ...data.bookmarks.map((item) => ({ type: "网站", title: item.title, desc: item.desc, keywords: `${item.category} 网站 收藏`, url: item.url })),
@@ -369,7 +466,7 @@
       <button class="search-result${index === searchState.selected ? " is-selected" : ""}" id="search-option-${index}" type="button" role="option" aria-selected="${index === searchState.selected}" data-search-index="${index}">
         <span class="search-result-type">${escapeHTML(item.type)}</span>
         <span class="search-result-body"><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.desc)}</small></span>
-        ${icon(item.noteId ? "arrow-right" : "arrow-up-right")}
+        ${icon(item.noteId || item.skillIndex !== undefined ? "arrow-right" : "arrow-up-right")}
       </button>
     `).join("") : `<div class="search-empty"><p><strong>没有找到“${escapeHTML(query)}”</strong>试试项目、知识管理、Skill、课程或设计。</p></div>`;
   }
@@ -391,6 +488,10 @@
     document.getElementById("search-dialog").close();
     if (item.noteId) {
       openNote(item.noteId);
+      return;
+    }
+    if (item.skillIndex !== undefined) {
+      revealSkill(item.skillIndex);
       return;
     }
     const opened = window.open(item.url, "_blank", "noopener,noreferrer");
@@ -703,6 +804,7 @@
     renderNow();
     setupProjectFilters();
     renderProjects();
+    setupSkills();
     setupNotes();
     renderAI();
     setupAI();

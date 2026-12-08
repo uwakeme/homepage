@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Wake 的个人数字工作台：收录做过的项目及其主页、实践笔记、AI Skills 与 MCP、网站、课程与教程收藏。">
+  <meta name="description" content="Wake 的个人数字工作台：收录做过的项目及其主页、学会的技能、实践笔记、AI Skills 与 MCP、网站、课程与教程收藏。">
   <meta name="theme-color" content="#f3f3ee">
   <meta name="color-scheme" content="light dark">
   <title>Wake 的数字工作台 · 项目、笔记与资源索引</title>
@@ -58,6 +58,7 @@
       </a>
       <nav class="primary-nav" id="primary-nav" aria-label="主导航">
         <a href="#projects" data-section="projects">项目与站点</a>
+        <a href="#skills" data-section="skills">技能台账</a>
         <a href="#notes" data-section="notes">笔记与技巧</a>
         <a href="#ai-lab" data-section="ai-lab">AI 工具箱</a>
         <a href="#resources" data-section="resources">资源收藏</a>
@@ -128,10 +129,25 @@
       </div>
     </section>
 
+    <section class="section skills-section" id="skills" aria-labelledby="skills-title">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div><p class="section-kicker">02 / SKILLS &amp; TOOLS</p><h2 id="skills-title">学会的每一样，<br>都记下<span>来龙去脉。</span></h2></div>
+          <p>不是简历里的技能勾选框，而是一本持续更新的台账：因为什么问题开始学、现在用它做什么、掌握到哪一步。</p>
+        </div>
+        <div class="projects-toolbar reveal">
+          <div class="filter-group" id="skill-category-filters" role="group" aria-label="按分类筛选技能"></div>
+          <span class="resource-summary" id="skills-summary"></span>
+        </div>
+        <p class="sr-only" id="skills-status" role="status" aria-live="polite"></p>
+        <div class="skills-grid" id="skills-grid"></div>
+      </div>
+    </section>
+
     <section class="section notes-section" id="notes" aria-labelledby="notes-title">
       <div class="container">
         <div class="section-heading reveal">
-          <div><p class="section-kicker">02 / NOTES &amp; FIELD GUIDES</p><h2 id="notes-title">不只收藏方法，<br>也记录<span>为什么有效。</span></h2></div>
+          <div><p class="section-kicker">03 / NOTES &amp; FIELD GUIDES</p><h2 id="notes-title">不只收藏方法，<br>也记录<span>为什么有效。</span></h2></div>
           <p>实践后的笔记、踩坑记录与可复用的小技巧。比“如何做”再多走一步，留下判断与上下文。</p>
         </div>
         <div class="notes-layout">
@@ -148,7 +164,7 @@
     <section class="section ai-section" id="ai-lab" aria-labelledby="ai-title">
       <div class="container">
         <div class="section-heading section-heading--dark reveal">
-          <div><p class="section-kicker">03 / AI TOOLBOX</p><h2 id="ai-title">把 AI 变成<br><span>顺手的工具。</span></h2></div>
+          <div><p class="section-kicker">04 / AI TOOLBOX</p><h2 id="ai-title">把 AI 变成<br><span>顺手的工具。</span></h2></div>
           <p>收藏的与自己创建的 Skills、MCP 和工作流。重视本地可控、真实复用，而不是堆砌新概念。</p>
         </div>
         <div class="ai-toolbar reveal">
@@ -166,7 +182,7 @@
     <section class="section bookmarks-section" id="resources" aria-labelledby="resources-title">
       <div class="container">
         <div class="section-heading reveal">
-          <div><p class="section-kicker">04 / RESOURCE LIBRARY</p><h2 id="resources-title">好的资源，<br>值得<span>反复打开。</span></h2></div>
+          <div><p class="section-kicker">05 / RESOURCE LIBRARY</p><h2 id="resources-title">好的资源，<br>值得<span>反复打开。</span></h2></div>
           <div class="bookmark-intro"><p>网站、课程与教程都放在这里。不只记下地址，也留下推荐理由、来源和适合的学习方式。</p><button class="text-button" id="random-resource" type="button"><svg aria-hidden="true"><use href="#icon-shuffle"/></svg>随机打开</button></div>
         </div>
         <div class="projects-toolbar resource-type-bar reveal">
@@ -224,7 +240,7 @@
 
   <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
     <div class="dialog-shell">
-      <div class="search-dialog-head"><svg aria-hidden="true"><use href="#icon-search"/></svg><label class="sr-only" for="global-search" id="search-title">搜索全部内容</label><input id="global-search" type="search" placeholder="搜索项目、笔记、Skill、课程或网站…" autocomplete="off"><kbd>ESC</kbd><button class="dialog-close" type="button" data-close-dialog="search-dialog" aria-label="关闭搜索"><svg aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+      <div class="search-dialog-head"><svg aria-hidden="true"><use href="#icon-search"/></svg><label class="sr-only" for="global-search" id="search-title">搜索全部内容</label><input id="global-search" type="search" placeholder="搜索项目、笔记、技能、课程或网站…" autocomplete="off"><kbd>ESC</kbd><button class="dialog-close" type="button" data-close-dialog="search-dialog" aria-label="关闭搜索"><svg aria-hidden="true"><use href="#icon-close"/></svg></button></div>
       <div class="search-meta"><span id="search-hint">输入关键词，或从最近更新开始</span><span>↑↓ 选择 · Enter 打开</span></div>
       <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果"></div>
     </div>

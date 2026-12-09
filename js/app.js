@@ -3,7 +3,14 @@
   "use strict";
 
   const data = window.portfolioData;
-  if (!data) return;
+  if (!data) {
+    document.documentElement.classList.remove("js");
+    const notice = document.createElement("p");
+    notice.className = "noscript-note";
+    notice.textContent = "内容数据未能加载，请刷新页面重试。";
+    document.body.appendChild(notice);
+    return;
+  }
 
   const root = document.documentElement;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -83,7 +90,7 @@
     return `
       <a class="project-card project-card--tone-${escapeHTML(project.tone)}${featured ? " project-card--featured" : ""} reveal"
          href="${safeExternalUrl(project.url)}" target="_blank" rel="noopener noreferrer"
-         aria-label="${title}，${kindLabel}，在新标签页打开" style="transition-delay: ${Math.min(visibleIndex * 55, 165)}ms">
+         aria-label="${title}，${kindLabel}，在新标签页打开" style="--reveal-delay: ${Math.min(visibleIndex * 55, 165)}ms">
         <div class="project-visual">
           <span class="project-glyph" aria-hidden="true">${escapeHTML(project.icon)}</span>
           <span class="project-visual-code">INDEX / ${pad(originalIndex + 1)}</span>
@@ -98,15 +105,18 @@
     `;
   }
 
-  function renderProjects() {
+  function renderProjects(animate = false) {
     const projects = getFilteredProjects();
     const grid = document.getElementById("projects-grid");
     const filtered = projectState.kind !== "all" || projectState.tag !== "all";
+    const featuredCount = projects.filter((project) => project.featured && !filtered).length;
     grid.classList.toggle("is-filtered", filtered);
+    grid.classList.toggle("projects-grid--tail-full", (projects.length - featuredCount) % 2 === 1);
     grid.innerHTML = projects.map(createProjectCard).join("");
     grid.hidden = projects.length === 0;
     document.getElementById("projects-empty").hidden = projects.length !== 0;
     document.getElementById("projects-status").textContent = `当前显示 ${projects.length} 个项目与站点。`;
+    if (!animate) showImmediately(grid);
     observeReveals(grid);
   }
 
@@ -177,7 +187,7 @@
     const level = Math.min(skillLevels.length, Math.max(1, Math.floor(Number(skill.level)) || 1));
     const moves = (skill.moves || []).map((move) => `<span>${escapeHTML(move)}</span>`).join("");
     return `
-      <article class="skill-card${latest ? " skill-card--latest" : ""} reveal" data-skill-index="${originalIndex}" style="transition-delay: ${Math.min(visibleIndex * 55, 165)}ms">
+      <article class="skill-card${latest ? " skill-card--latest" : ""} reveal" data-skill-index="${originalIndex}" style="--reveal-delay: ${Math.min(visibleIndex * 55, 165)}ms">
         <div class="skill-head">
           <span class="skill-mark" aria-hidden="true">${escapeHTML(skill.mark || skill.name.slice(0, 1))}</span>
           <div class="skill-heading">
@@ -196,12 +206,13 @@
     `;
   }
 
-  function renderSkills() {
+  function renderSkills(animate = false) {
     const skills = data.skills || [];
     const visible = skillCategory === "全部" ? skills : skills.filter((skill) => skill.category === skillCategory);
     const grid = document.getElementById("skills-grid");
     grid.innerHTML = visible.map(createSkillCard).join("");
     document.getElementById("skills-status").textContent = `当前显示 ${visible.length} 项技能。`;
+    if (!animate) showImmediately(grid);
     observeReveals(grid);
   }
 
@@ -215,16 +226,20 @@
     const card = document.querySelector(`[data-skill-index="${index}"]`);
     if (!card) return;
     card.classList.add("is-visible");
-    card.style.removeProperty("transition-delay");
     card.scrollIntoView({ block: "center" });
     card.classList.add("is-highlighted");
     window.clearTimeout(skillHighlightTimer);
     skillHighlightTimer = window.setTimeout(() => card.classList.remove("is-highlighted"), 2400);
   }
 
+  function focusFilter(selector) {
+    const target = document.querySelector(selector);
+    if (target) target.focus();
+  }
+
   function setupSkills() {
     renderSkillFilters();
-    renderSkills();
+    renderSkills(true);
     const skills = data.skills || [];
     const latest = skills[0];
     document.getElementById("skills-summary").textContent = latest
@@ -236,6 +251,7 @@
       skillCategory = button.dataset.skillCategory;
       renderSkillFilters();
       renderSkills();
+      focusFilter(`[data-skill-category="${CSS.escape(skillCategory)}"]`);
     });
     document.getElementById("skills-grid").addEventListener("click", (event) => {
       const button = event.target.closest("[data-skill-note]");
@@ -252,11 +268,11 @@
     }).join("");
   }
 
-  function renderNotes() {
+  function renderNotes(animate = false) {
     const notes = noteCategory === "全部" ? data.notes : data.notes.filter((note) => note.category === noteCategory);
     const list = document.getElementById("notes-list");
     list.innerHTML = notes.length ? notes.map((note, index) => `
-      <article class="note-card reveal" style="transition-delay: ${Math.min(index * 45, 135)}ms">
+      <article class="note-card reveal" style="--reveal-delay: ${Math.min(index * 45, 135)}ms">
         <button class="note-open" type="button" data-note-id="${escapeHTML(note.id)}" aria-label="阅读：${escapeHTML(note.title)}">
           <span class="note-number">/${pad(data.notes.indexOf(note) + 1)}</span>
           <span class="note-body"><span class="note-title">${escapeHTML(note.title)}</span><span class="note-summary">${escapeHTML(note.summary)}</span></span>
@@ -265,18 +281,20 @@
         </button>
       </article>
     `).join("") : `<p class="notes-empty">这个主题下还没有笔记。</p>`;
+    if (!animate) showImmediately(list);
     observeReveals(list);
   }
 
   function setupNotes() {
     renderNoteFilters();
-    renderNotes();
+    renderNotes(true);
     document.getElementById("note-filters").addEventListener("click", (event) => {
       const button = event.target.closest("[data-note-category]");
       if (!button) return;
       noteCategory = button.dataset.noteCategory;
       renderNoteFilters();
       renderNotes();
+      focusFilter(`[data-note-category="${CSS.escape(noteCategory)}"]`);
     });
     document.getElementById("notes-list").addEventListener("click", (event) => {
       const button = event.target.closest("[data-note-id]");
@@ -297,13 +315,14 @@
   }
 
   /* AI skills and MCP */
-  function renderAI() {
+  function renderAI(animate = false) {
     const tools = aiType === "all" ? data.aiTools : data.aiTools.filter((tool) => tool.type === aiType);
     const grid = document.getElementById("ai-grid");
+    grid.classList.toggle("ai-grid--pair-tail", tools.length % 4 === 2);
     grid.innerHTML = tools.map((tool, index) => {
       const originalIndex = data.aiTools.indexOf(tool);
       return `
-        <article class="ai-card reveal" style="transition-delay: ${Math.min(index * 45, 135)}ms">
+        <article class="ai-card reveal" style="--reveal-delay: ${Math.min(index * 45, 135)}ms">
           <div class="ai-card-top"><span class="ai-type">${tool.type === "skill" ? "SKILL" : "MCP SERVER"}</span><span class="ai-origin">${escapeHTML(tool.origin)}</span></div>
           <h3>${escapeHTML(tool.name)}</h3>
           <p>${escapeHTML(tool.desc)}</p>
@@ -388,7 +407,9 @@
 
   function renderResources() {
     const resources = getFilteredResources();
-    document.getElementById("bookmarks-grid").innerHTML = resources.map((item) => `
+    const grid = document.getElementById("bookmarks-grid");
+    grid.classList.toggle("bookmarks-grid--odd", resources.length % 2 === 1);
+    grid.innerHTML = resources.map((item) => `
       <a class="bookmark-card resource-card--${item.resourceType}" href="${safeExternalUrl(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(item.title)}，${item.typeLabel}，在新标签页打开">
         <span class="bookmark-mark" aria-hidden="true">${escapeHTML(item.mark)}</span>
         <span class="bookmark-body">
@@ -431,6 +452,7 @@
       resourceCategory = button.dataset.bookmarkCategory;
       renderBookmarkFilters();
       renderResources();
+      focusFilter(`[data-bookmark-category="${CSS.escape(resourceCategory)}"]`);
     });
     document.getElementById("random-resource").addEventListener("click", () => {
       const filtered = getFilteredResources();
@@ -460,15 +482,25 @@
       : [...data.notes].slice(0, 3).map((note) => searchIndex.find((item) => item.noteId === note.id)).concat(searchIndex.slice(0, 3));
     searchState.results = matches.slice(0, 12);
     searchState.selected = Math.min(searchState.selected, Math.max(0, searchState.results.length - 1));
-    document.getElementById("search-hint").textContent = normalized ? `找到 ${matches.length} 条相关内容` : "最近更新 · 也可以输入类型，例如 MCP";
+    document.getElementById("search-hint").textContent = normalized
+      ? (matches.length > searchState.results.length ? `共 ${matches.length} 条，显示前 ${searchState.results.length} 条` : `找到 ${matches.length} 条相关内容`)
+      : "最近更新 · 也可以输入类型，例如 MCP";
     const results = document.getElementById("search-results");
     results.innerHTML = searchState.results.length ? searchState.results.map((item, index) => `
-      <button class="search-result${index === searchState.selected ? " is-selected" : ""}" id="search-option-${index}" type="button" role="option" aria-selected="${index === searchState.selected}" data-search-index="${index}">
+      <button class="search-result${index === searchState.selected ? " is-selected" : ""}" id="search-option-${index}" type="button" role="option" tabindex="-1" aria-selected="${index === searchState.selected}" data-search-index="${index}">
         <span class="search-result-type">${escapeHTML(item.type)}</span>
         <span class="search-result-body"><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.desc)}</small></span>
         ${icon(item.noteId || item.skillIndex !== undefined ? "arrow-right" : "arrow-up-right")}
       </button>
     `).join("") : `<div class="search-empty"><p><strong>没有找到“${escapeHTML(query)}”</strong>试试项目、知识管理、Skill、课程或设计。</p></div>`;
+    syncSearchSelection();
+  }
+
+  function syncSearchSelection() {
+    const input = document.getElementById("global-search");
+    const selected = document.querySelector(".search-result.is-selected");
+    if (selected) input.setAttribute("aria-activedescendant", selected.id);
+    else input.removeAttribute("aria-activedescendant");
   }
 
   function updateSearchSelection(next) {
@@ -480,6 +512,7 @@
       result.setAttribute("aria-selected", String(selected));
       if (selected) result.scrollIntoView({ block: "nearest" });
     });
+    syncSearchSelection();
   }
 
   function activateSearchResult(index) {
@@ -516,6 +549,13 @@
     input.addEventListener("input", () => {
       searchState.selected = 0;
       renderSearchResults(input.value);
+    });
+    /* 搜索框有内容时，浏览器默认的 Esc 只清空输入框，这里统一让 Esc 关闭弹窗 */
+    input.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      dialog.close();
     });
     document.getElementById("search-results").addEventListener("click", (event) => {
       const result = event.target.closest("[data-search-index]");
@@ -561,6 +601,7 @@
       });
       dialog.addEventListener("close", () => {
         if (!document.querySelector("dialog[open]")) document.body.classList.remove("dialog-open");
+        placeToast();
       });
     });
     document.getElementById("copy-note-link").addEventListener("click", async () => {
@@ -591,7 +632,6 @@
     const selected = styleDefinitions[style] ? style : "archive";
     const definition = styleDefinitions[selected];
     root.dataset.style = selected;
-    document.getElementById("current-style-name").textContent = definition.name;
     document.getElementById("style-trigger").setAttribute("aria-label", `当前为${definition.name}风格，点击更换`);
     document.querySelectorAll("[data-style-choice]").forEach((button) => {
       const active = button.dataset.styleChoice === selected;
@@ -716,13 +756,20 @@
     });
   }
 
-  function clearStaggerDelay(element) {
-    const cleanup = (event) => {
-      if (event.target !== element) return;
-      element.style.removeProperty("transition-delay");
-      element.removeEventListener("transitionend", cleanup);
-    };
-    element.addEventListener("transitionend", cleanup);
+  /* 入场动效交给 Web Animations API：动画结束即释放 transform，不会压住卡片 hover 的位移与过渡 */
+  function playReveal(element) {
+    if (element.classList.contains("is-visible")) return;
+    const delay = parseFloat(element.style.getPropertyValue("--reveal-delay")) || 0;
+    element.classList.add("is-visible");
+    if (reducedMotion.matches || typeof element.animate !== "function") return;
+    element.animate(
+      [{ opacity: 0, transform: "translateY(25px)" }, { opacity: 1, transform: "translateY(0)" }],
+      { duration: 700, delay, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "backwards" }
+    );
+  }
+
+  function showImmediately(scope) {
+    scope.querySelectorAll(".reveal").forEach((element) => element.classList.add("is-visible"));
   }
 
   function setupReveals() {
@@ -730,8 +777,7 @@
       revealObserver = new IntersectionObserver((entries, observer) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            clearStaggerDelay(entry.target);
+            playReveal(entry.target);
             observer.unobserve(entry.target);
           }
         });
@@ -741,8 +787,21 @@
     else document.querySelectorAll(".reveal").forEach((element) => element.classList.add("is-visible"));
   }
 
+  function placeToast() {
+    const toast = document.getElementById("toast");
+    const dialog = document.querySelector("dialog[open]");
+    if (dialog && toast.parentElement !== dialog) {
+      dialog.appendChild(toast);
+      toast.classList.add("toast--in-dialog");
+    } else if (!dialog && toast.parentElement !== document.body) {
+      document.body.appendChild(toast);
+      toast.classList.remove("toast--in-dialog");
+    }
+  }
+
   function showToast(message) {
     const toast = document.getElementById("toast");
+    placeToast();
     window.clearTimeout(toastTimer);
     toast.textContent = message;
     toast.classList.add("is-visible");
@@ -803,10 +862,10 @@
     bindProfile();
     renderNow();
     setupProjectFilters();
-    renderProjects();
+    renderProjects(true);
     setupSkills();
     setupNotes();
-    renderAI();
+    renderAI(true);
     setupAI();
     setupResources();
     renderSocials();
